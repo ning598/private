@@ -1,5 +1,5 @@
 window.CONTENT = {
-  "rev": 1794994271765,
+  "rev": 1796724222000,
   "meta": {
     "eyebrow": "AIGC 广告创意 · 作品集 · 2026",
     "h1a": "张丹蕾",
@@ -553,9 +553,34 @@ window.CONTENT = {
           "items": [],
           "box": "9:16",
           "children": [
+                  {
+          "slug": "ecom-ctv",
+          "title": "CTV",
+          "kind": "video",
+          "desc": "产品 CTV 成片，以情境化叙事呈现产品价值。",
+          "items": [
             {
-              "slug": "ecom-eff",
-              "title": "效果演示",
+              "key": "tvc-01",
+              "label": "冲牙器 CTV",
+              "src": "冲牙器.mp4",
+              "sub": "1920×1080 · 16:9 · 0:32",
+              "ratio": "16:9",
+              "dur": 32
+            },
+            {
+              "key": "tvc-02",
+              "label": "美牙仪 CTV",
+              "src": "美牙仪.mp4",
+              "sub": "1920×1080 · 16:9 · 0:16",
+              "ratio": "16:9",
+              "dur": 16
+            }
+          ],
+          "children": []
+        },
+        {
+          "slug": "ecom-eff",
+          "title": "效果演示",
               "kind": "video",
               "desc": "清洁品类痛点与前后效果对比、功能卖点演示。",
               "items": [
@@ -659,31 +684,6 @@ window.CONTENT = {
                 }
               ],
               "children": []
-            },
-            {
-              "slug": "ecom-ctv",
-              "title": "CTV",
-              "kind": "video",
-              "desc": "产品 CTV 成片，以情境化叙事呈现产品价值。",
-              "items": [
-                {
-                  "key": "tvc-01",
-                  "label": "冲牙器 CTV",
-                  "src": "冲牙器.mp4",
-                  "sub": "1920×1080 · 16:9 · 0:32",
-                  "ratio": "16:9",
-                  "dur": 32
-                },
-                {
-                  "key": "tvc-02",
-                  "label": "美牙仪 CTV",
-                  "src": "美牙仪.mp4",
-                  "sub": "1920×1080 · 16:9 · 0:16",
-                  "ratio": "16:9",
-                  "dur": 16
-                }
-              ],
-              "children": []
             }
           ]
         },
@@ -716,6 +716,47 @@ window.CONTENT = {
               "sub": "1080×1920 · 9:16 · 0:28",
               "ratio": "9:16",
               "dur": 28
+            },
+            {
+              "key": "music-05",
+              "label": "ai社交｜成果前置",
+              "src": "ai社交-成果前置.mp4",
+              "sub": "1080×1920 · 9:16 · 0:23",
+              "ratio": "9:16",
+              "dur": 23
+            },
+            {
+              "key": "music-06",
+              "label": "ai社交｜爽感",
+              "src": "ai社交—爽感.mp4",
+              "sub": "1080×1920 · 9:16 · 0:18",
+              "ratio": "9:16",
+              "dur": 18
+            }
+          ],
+          "box": "9:16",
+          "children": []
+        },
+        {
+          "slug": "ovv-food",
+          "title": "餐饮",
+          "kind": "video",
+          "desc": "海外餐饮品牌信息流广告，含促销海报与套餐短视频。",
+          "items": [
+            {
+              "key": "food-01",
+              "label": "餐厅｜促销海报",
+              "src": "餐厅 海报.png",
+              "ratio": "9:16",
+              "kind": "image"
+            },
+            {
+              "key": "food-02",
+              "label": "餐厅｜套餐短视频",
+              "src": "餐厅视频.mp4",
+              "sub": "1080×1920 · 9:16 · 0:27",
+              "ratio": "9:16",
+              "dur": 27
             }
           ],
           "box": "9:16",

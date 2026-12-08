@@ -141,6 +141,10 @@ h2 { font-family:"Fraunces","Noto Serif SC",Georgia,serif; font-weight:700;
 .tab2.on { background:var(--accent); border-color:var(--accent); color:var(--on-tone); font-weight:700;
   box-shadow:var(--sh-1); }
 .tab2 .t2n { font-family:"IBM Plex Mono",monospace; font-size:.68rem; opacity:.8; margin-left:.42rem; }
+/* 带子级的标签：右下角一个轻chevron，暗示可继续下探 */
+.more { display:inline-block; margin-left:.42rem; font-family:"IBM Plex Mono",monospace;
+  font-size:.72rem; line-height:1; color:var(--accent); opacity:.55; transform:translateY(-1px); }
+.tab2.on .more, .tab3.on .more { opacity:1; }
 .tab2:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 .tab3 { font-family:"Noto Sans SC",sans-serif; font-size:.82rem; font-weight:600;
   background:var(--surface-dim); color:var(--ink-mid); border:1px solid var(--line);
@@ -164,21 +168,27 @@ h2 { font-family:"Fraunces","Noto Serif SC",Georgia,serif; font-weight:700;
 .tab4 .t4n { font-family:"IBM Plex Mono",monospace; font-size:.68rem; opacity:.75; margin-left:.3rem; }
 .tab4:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
 
-/* 轻量提示条：向上箭头指向标签，淡入，不占据视觉重心 */
+/* 轻量提示条：柔和底色 + 上指箭头，给下一级一个明确但不抢戏的提示 */
 .hint { display:flex; align-items:center; gap:.7rem; margin-top:var(--s5);
-  padding:.62rem .9rem; background:var(--surface-dim); border:1px solid var(--line);
+  padding:.62rem .9rem; background:color-mix(in srgb, var(--accent) 6%, var(--surface-dim));
+  border:1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
   border-left:3px solid var(--accent); border-radius:var(--r-sm);
   font-size:.82rem; color:var(--ink-mid); animation:hintIn .35s var(--ease); }
-.hint-arrow { position:relative; width:14px; height:10px; flex:none; }
+.hint-arrow { position:relative; width:14px; height:10px; flex:none; animation:hintBob 2.4s ease-in-out infinite; }
 .hint-arrow::before { content:""; position:absolute; top:0; left:1px;
   border-left:6px solid transparent; border-right:6px solid transparent;
   border-bottom:8px solid var(--accent); }
 .hint-arrow::after { content:""; position:absolute; bottom:0; left:6px;
   width:2px; height:5px; background:var(--accent); }
-.hint-text { line-height:1.6; }
+.hint-text { line-height:1.6; flex:1 1 auto; min-width:0; }
 .hint-text strong { color:var(--accent); font-weight:700; }
 .hint-text em { font-style:normal; color:var(--ink-soft); }
+.hint-next { flex:none; font-family:"IBM Plex Mono","Noto Sans SC",monospace;
+  font-size:.66rem; letter-spacing:.04em; color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 38%, var(--surface));
+  background:var(--surface); padding:.12rem .5rem; border-radius:var(--r-full); }
 @keyframes hintIn { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+@keyframes hintBob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
 
 /* ============ 视图 A：大类概览（小类卡片墙） ============ */
 .gallery { display:grid; grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));
@@ -386,13 +396,14 @@ body.editmode .addrow { display:block; }
   function cardHtml(g, gi, si, it, chip, editBase) {
     var idx = (g.items || []).indexOf(it);
     var p = editBase || ('sections.' + si + '.groups.' + gi + '.items.' + idx);
-    return '<button class="vcard" data-type="' + g.kind + '" data-i="' + cards.length +
+    var k = it.kind || g.kind;   /* 混合分类：单条素材可覆盖组的默认类型 */
+    return '<button class="vcard" data-type="' + k + '" data-i="' + cards.length +
       '" data-ar="' + (it.ratio || '1:1') + '">' +
       '<span class="hidex" role="button" tabindex="-1" data-hide="' + p + '" title="隐藏">&times;</span>' +
       '<span class="poster">' +
       (chip ? '<span class="chip">' + chip + '</span>' : '') +
-      '<img loading="lazy" src="' + srcOf(g.kind, it.key) + '" alt="">' +
-      (g.kind === 'video' ? '<span class="play"></span><span class="dur">' + mmss(it.dur) + '</span>' : '') +
+      '<img loading="lazy" src="' + srcOf(k, it.key) + '" alt="">' +
+      (k === 'video' ? '<span class="play"></span><span class="dur">' + mmss(it.dur) + '</span>' : '') +
       '</span>' +
       '<span class="vmeta"><span class="vtitle"' + ed(p + '.label') + '>' + it.label + '</span>' +
       (it.sub ? '<span class="vsub">' + it.sub + '</span>' : '') +
@@ -464,7 +475,8 @@ body.editmode .addrow { display:block; }
     S.groups.forEach(function (g) {
       var on = sel.path[0] === g.slug;
       h.push('<button class="tab2' + (on ? ' on' : '') + '" role="tab" aria-selected="' + on +
-        '" data-path="' + g.slug + '">' + g.title + '<span class="t2n">' + countDeep(g) + '</span></button>');
+        '" data-path="' + g.slug + '">' + g.title + '<span class="t2n">' + countDeep(g) + '</span>' +
+        ((g.children || []).length ? '<span class="more" aria-hidden="true">›</span>' : '') + '</button>');
     });
     h.push('</div>');
     var arr = S.groups;
@@ -481,7 +493,8 @@ body.editmode .addrow { display:block; }
         var on = sel.path[d + 1] === c.slug;
         var p = sel.path.slice(0, d + 1).concat([c.slug]).join('/');
         h.push('<button class="' + tcls + (on ? ' on' : '') + '" role="tab" aria-selected="' + on +
-          '" data-path="' + p + '">' + c.title + '<span class="' + ncls + '">' + countDeep(c) + '</span></button>');
+          '" data-path="' + p + '">' + c.title + '<span class="' + ncls + '">' + countDeep(c) + '</span>' +
+          ((c.children || []).length ? '<span class="more" aria-hidden="true">›</span>' : '') + '</button>');
       });
       h.push('</div>');
       arr = kids;
@@ -490,9 +503,10 @@ body.editmode .addrow { display:block; }
   }
 
   /* 轻量提示条：箭头指向上方标签，选到哪层提示哪层，素材照常显示 */
-  function hintHtml(title, hint) {
+  function hintHtml(title, hint, next) {
     return '<div class="hint"><span class="hint-arrow"></span><span class="hint-text">' +
-      '<strong>' + title + '</strong> <em>· ' + hint + '</em></span></div>';
+      '<strong>' + title + '</strong> <em>· ' + hint + '</em></span>' +
+      (next ? '<span class="hint-next">' + next + '</span>' : '') + '</div>';
   }
 
   /* 扁平模块：不生成任何二级标签，点大类标签直接铺全部素材 */
@@ -508,7 +522,7 @@ body.editmode .addrow { display:block; }
       var kind = kindOf(rec.node);
       h.push(cardHtml({ kind: kind, items: rec.node.items }, 0, si, rec.it, '',
         editBaseOf(si, rec.idxPath)));
-      cards.push({ type: kind, key: rec.it.key, label: rec.it.label,
+      cards.push({ type: rec.it.kind || kind, key: rec.it.key, label: rec.it.label,
         sub: rec.it.sub || '点击查看大图', src: rec.it.src });
     });
     h.push('</div>');
@@ -524,7 +538,7 @@ body.editmode .addrow { display:block; }
     }
     var h = [], node = null;
     if (!sel.path.length) {
-      h.push(hintHtml('选择行业', '点击上方标签，下方会展示该方向的全部素材'));
+      h.push(hintHtml('选择行业', '点上方带 › 的标签查看下一级，下方同步展示该方向全部素材', '点标签开始'));
       h.push('<div class="empty">↑ 请先选择一个行业标签，素材会显示在这里</div>');
       return h.join('');
     } else {
@@ -533,9 +547,9 @@ body.editmode .addrow { display:block; }
       var kids = node.children || [];
       if (kids.length) {
         var opts = kids.map(function (c) { return '「' + c.title + '」'; }).join(' / ');
-        h.push(hintHtml(node.title, '可继续点击下方 ' + opts + ' 细分；下方已展示当前方向全部素材'));
+        h.push(hintHtml(node.title, '点上方 ' + opts + ' 继续细分；下方先展示本方向全部素材', '点标签细分'));
       } else {
-        h.push(hintHtml(node.title, '已到最细分类，下方为对应素材'));
+        h.push(hintHtml(node.title, '已到最细分类，下方为对应素材', '已到末级'));
       }
     }
     var out = [], idxs = pathIndices(S, sel.path);
@@ -553,7 +567,7 @@ body.editmode .addrow { display:block; }
       var kind = kindOf(rec.node), chip = rec.node.title;
       h.push(cardHtml({ kind: kind, items: rec.node.items }, 0, si, rec.it, chip,
         editBaseOf(si, rec.idxPath)));
-      cards.push({ type: kind, key: rec.it.key, label: rec.it.label,
+      cards.push({ type: rec.it.kind || kind, key: rec.it.key, label: rec.it.label,
         sub: rec.it.sub || '点击查看大图', src: rec.it.src });
     });
     h.push('</div>');
@@ -575,7 +589,7 @@ body.editmode .addrow { display:block; }
     S.groups.forEach(function (g, gi) {
       vis(g).forEach(function (it) {
         h.push(cardHtml(g, gi, si, it, g.title));
-        cards.push({ type: g.kind, key: it.key, label: it.label, sub: it.sub || '点击查看大图', src: it.src });
+        cards.push({ type: it.kind || g.kind, key: it.key, label: it.label, sub: it.sub || '点击查看大图', src: it.src });
       });
     });
     h.push('</div>');
@@ -599,7 +613,7 @@ body.editmode .addrow { display:block; }
     h.push('<div class="grid">');
     items.forEach(function (it) {
       h.push(cardHtml(g, gi, si, it, ''));
-      cards.push({ type: g.kind, key: it.key, label: it.label, sub: it.sub || '点击查看大图', src: it.src });
+      cards.push({ type: it.kind || g.kind, key: it.key, label: it.label, sub: it.sub || '点击查看大图', src: it.src });
     });
     h.push('</div>');
     return h.join('');
