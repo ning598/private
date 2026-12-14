@@ -1,5 +1,5 @@
 window.CONTENT = {
-  "rev": 1796724222000,
+  "rev": 1797250643000,
   "meta": {
     "eyebrow": "AIGC 广告创意 · 作品集 · 2026",
     "h1a": "张丹蕾",
@@ -693,6 +693,14 @@ window.CONTENT = {
           "kind": "video",
           "desc": "AI 工具类 APP 海外投流素材，围绕核心功能做演示与利益点表达，多版本时长、画幅迭代用于 A/B 测试。",
           "items": [
+            {
+              "key": "music-07",
+              "label": "ai社交",
+              "src": "NativeX-bimobimo-tw-v04-261214.mp4",
+              "sub": "1080×1920 · 9:16 · 0:56",
+              "ratio": "9:16",
+              "dur": 56
+            },
             {
               "key": "music-01",
               "label": "人物口播种草分享",
