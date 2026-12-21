@@ -333,6 +333,19 @@ body.editmode .addrow { display:block; }
   .sechead { padding:var(--s4); }
   .tabbar { grid-auto-flow:row; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-columns:auto; }
 }
+.standfirst { font-size:.9rem; line-height:1.85; }
+.standfirst ul { gap:10px; }
+.standfirst li { white-space:normal; width:auto; max-width:none; }
+.meta-row { gap:8px 18px; margin-top:12px; }
+.meta-row > span:not(.tools-label) { font-size:.82rem; font-weight:500; color:var(--ink-soft); background:transparent; border-left:0; padding:0; }
+.tools-row { margin-top:10px; align-items:center; gap:8px; }
+.tools-label { flex:none; font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.12em; color:var(--ink-soft); }
+.tools-row > span:not(.tools-label) { font-size:.78rem; font-weight:400; color:var(--ink-mid); background:var(--surface-dim); border-left:0; padding:4px 11px; border-radius:999px; line-height:1.5; }
+.stat-k { display:block; font-family:"IBM Plex Mono",monospace; font-size:.7rem; letter-spacing:.08em; color:var(--ink-soft); margin-bottom:6px; }
+.stat-n { display:block; color:var(--ink-soft); font-size:.78rem; line-height:1.55; }
+.gdesc { font-size:.82rem; line-height:1.7; color:var(--ink-soft); max-width:44rem; }
+.sechead { padding:var(--s5) var(--s5) var(--s4); }
+.vorig, #lb-orig { display:none !important; }
 </style>
 </head>
 <body>
@@ -348,11 +361,11 @@ body.editmode .addrow { display:block; }
   </div>
 </div>
 
-<script src="content.js"></script>
+<script src="content.js?v=20261221a"></script>
 <script>try{if(typeof CONTENT!=='undefined'){window.CONTENT=CONTENT;}}catch(e){}</script>
 <script>
 (function () {
-  var LS = 'pf_content_v1', SEL_KEY = 'pf_sel_v1', SESS = 'pf_unlock_v1';
+  var LS = 'pf_content_v2', SEL_KEY = 'pf_sel_v1', SESS = 'pf_unlock_v1';
   function boot(C) {
   try {
     var sv = localStorage.getItem(LS);
@@ -407,7 +420,7 @@ body.editmode .addrow { display:block; }
       '</span>' +
       '<span class="vmeta"><span class="vtitle"' + ed(p + '.label') + '>' + it.label + '</span>' +
       (it.sub ? '<span class="vsub">' + it.sub + '</span>' : '') +
-      '<span class="vorig">' + it.src + '</span></span></button>';
+      '</span></button>';
   }
 
   /* ---- 多级标签：按 slug 路径定位节点 ---- */
@@ -451,7 +464,7 @@ body.editmode .addrow { display:block; }
   }
   function collectDeep(node, idxPath, out) {
     (node.items || []).forEach(function (it, idx) {
-      out.push({ it: it, node: node, idxPath: idxPath.slice(), idx: idx });
+      if (!it.hidden) out.push({ it: it, node: node, idxPath: idxPath.slice(), idx: idx });
     });
     (node.children || []).forEach(function (c, ci) {
       collectDeep(c, idxPath.concat([ci]), out);
@@ -635,6 +648,10 @@ body.editmode .addrow { display:block; }
     h.push('<div class="standfirst"' + ed('meta.standfirst') + '>' + m.standfirst + '</div>');
     h.push('<div class="meta-row">' + (m.metaRow || []).map(function (s, i) {
       return '<span' + ed('meta.metaRow.' + i) + '>' + s + '</span>'; }).join('') + '</div>');
+    if (m.tools && m.tools.length) {
+      h.push('<div class="meta-row tools-row"><span class="tools-label">工具 / 平台</span>' +
+        m.tools.map(function (t) { return '<span>' + t + '</span>'; }).join('') + '</div>');
+    }
     h.push('</header>');
 
     h.push('<div class="stats">');
@@ -774,7 +791,7 @@ body.editmode .addrow { display:block; }
       el.src = 'assets/img/' + c.key + '.jpg'; el.alt = c.src;
     }
     stage.appendChild(el);
-    tT.textContent = c.label; tS.textContent = c.sub; tO.textContent = c.src;
+    tT.textContent = c.label; tS.textContent = c.sub; tO.textContent = '';
     lb.classList.add('on'); document.body.style.overflow = 'hidden';
     document.getElementById('lbX').focus();
   }
